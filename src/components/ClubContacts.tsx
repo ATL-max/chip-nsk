@@ -1,0 +1,140 @@
+import { ArrowUpRight, Clock, MapPin, Navigation, Phone, ShieldCheck, Star, Users } from "lucide-react";
+import { CONTACTS } from "../data/site";
+
+export default function ClubContacts() {
+  return (
+    <section id="contacts" className="scroll-mt-24 veil py-14 sm:py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Клуб со скидкой */}
+        <div
+          id="club"
+          className="scroll-mt-28 manga-panel bg-panel border-2 border-accent rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6"
+        >
+          <div>
+            <div className="inline-flex items-center gap-2 text-accent text-xs font-black uppercase tracking-wider">
+              <Users className="w-4 h-4" /> Клуб CarHub54
+            </div>
+            <h2 className="font-display text-cream text-xl sm:text-2xl leading-snug mt-2.5">
+              Подпишись. Жене скажешь, что это про машины.
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm font-medium text-sand">
+              <li className="flex items-center gap-2">
+                <span className="rounded-[3px] bg-accent px-1.5 py-0.5 text-[10px] font-black tracking-wide text-deep shrink-0">
+                  PREMIUM
+                </span>
+                <span>
+                  <strong className="text-cream">Скидка 5% на запчасти</strong> за подписку на канал
+                </span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="text-accent font-black">•</span> Новенькие — раньше, чем на сайте
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="text-accent font-black">•</span> Видео прямо с подъёмника
+              </li>
+            </ul>
+          </div>
+
+          <div className="pt-5 border-t border-dashed border-line2">
+            <p className="text-fog text-xs font-semibold mb-3">
+              Выбирай удобный мессенджер — скидка 5% действует в обоих каналах:
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={CONTACTS.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="manga-btn inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-accent text-deep font-black text-sm border-2 border-deep"
+              >
+                Telegram
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={CONTACTS.maxUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="manga-btn inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-ink border-2 border-accent text-cream font-black text-sm hover:bg-cream hover:text-deep transition whitespace-nowrap"
+              >
+                MAX
+                <ArrowUpRight className="w-3.5 h-3.5 text-accent" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Контакты */}
+        <div className="manga-panel bg-panel border-2 border-line2 rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-accent text-xs font-black uppercase tracking-wider">Где всё это происходит</span>
+              <a
+                href={CONTACTS.dgisReviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-black text-cream hover:text-accent transition"
+              >
+                <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                {CONTACTS.rating} • {CONTACTS.votes}
+              </a>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-cream font-extrabold text-base leading-snug">{CONTACTS.address}</p>
+                  <p className="text-fog text-xs font-medium mt-1">{CONTACTS.landmark}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Clock className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <p className="text-cream font-bold text-sm">
+                  {CONTACTS.hours} <span className="text-fog font-medium">• {CONTACTS.hoursNote}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 pt-5 border-t border-dashed border-line2 space-y-3">
+            <a
+              href={`tel:${CONTACTS.phoneRaw}`}
+              className="manga-btn w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-deep font-black text-base border-2 border-deep"
+            >
+              <Phone className="w-4 h-4" />
+              {CONTACTS.phoneDisplay}
+            </a>
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={CONTACTS.yandexMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-ink border border-line2 text-cream font-bold text-xs hover:border-accent transition"
+              >
+                <Navigation className="w-3.5 h-3.5 text-accent" /> Маршрут
+              </a>
+              <a
+                href={CONTACTS.dgisUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-ink border border-line2 text-cream font-bold text-xs hover:border-accent transition"
+              >
+                Карточка в 2ГИС <ArrowUpRight className="w-3 h-3 text-accent" />
+              </a>
+            </div>
+            <a
+              href={CONTACTS.returnsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-start gap-2 text-[11px] text-fog font-semibold hover:text-accent transition pt-1"
+            >
+              <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
+              <span>
+                Гарантия: 7 дней на ДВС/КПП и 3 дня на остальное. Полные правила резерва и возврата — на сайте магазина ↗
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,189 +1,259 @@
 @import "tailwindcss";
+@import "./fonts.css";
+
+/* docs — готовая сборка для GitHub Pages, классы из неё не собираем */
+@source not "../docs";
 
 @theme {
-  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
-  --font-body: "Onest", system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Russo One", "Inter", sans-serif;
+  --font-hand: "Caveat", cursive;
 
-  --color-carbon: #0a0a0b;
-  --color-smoke: #131315;
-  --color-ash: #1c1c1f;
-  --color-line: #2a2a2f;
-  --color-bone: #f2ede4;
-  --color-fog: #9b978e;
-  --color-hot: #ff3d1f;
-  --color-hot-deep: #b3260e;
-  --color-amberraw: #ffb020;
-
-  --animate-marquee: marquee 32s linear infinite;
-  --animate-marquee-slow: marquee 55s linear infinite;
-  --animate-pin: pin 1.9s ease-in-out infinite;
-  --animate-spin-slow: spin 16s linear infinite;
-  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  --animate-flicker: flicker 4s linear infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @keyframes pin {
-    0%,
-    100% {
-      transform: translate(-50%, -100%) scale(1);
-      opacity: 1;
-    }
-    50% {
-      transform: translate(-50%, -118%) scale(1.25);
-      opacity: 0.6;
-    }
-  }
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.97);
-      filter: blur(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
-    }
-  }
-  @keyframes flicker {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    92% {
-      opacity: 1;
-    }
-    93% {
-      opacity: 0.55;
-    }
-    94% {
-      opacity: 1;
-    }
-    96% {
-      opacity: 0.75;
-    }
-    97% {
-      opacity: 1;
-    }
-  }
+  --color-ink: #141518;
+  --color-panel: #1d1e23;
+  --color-deep: #0a0b0d;
+  --color-line: #2c2e33;
+  --color-line2: #3e4046;
+  --color-accent: #ff9400;
+  --color-accent-dark: #7a5320;
+  --color-cream: #fdf6ea;
+  --color-paper: #f2ede2;
+  --color-sand: #e8e2d8;
+  --color-fog: #c9c3b9;
+  --color-ash: #8a8b92;
 }
 
 html {
   scroll-behavior: smooth;
+  background: var(--color-ink);
 }
 
+/* Фон у body прозрачный: иначе он закроет .backdrop (z-index: -1) */
 body {
-  background: var(--color-carbon);
-  color: var(--color-bone);
-  font-family: var(--font-body);
-  -webkit-font-smoothing: antialiased;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--color-hot);
-  color: #0a0a0b;
+  background: #ff9400;
+  color: #0a0b0d;
 }
 
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0b;
+  background: #141518;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a2f;
-  border-radius: 8px;
+  background: #3e4046;
+  border-radius: 6px;
+  border: 2px solid #141518;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-hot);
+  background: #ff9400;
 }
 
-/* Outlined display text */
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(242, 237, 228, 0.75);
+/* ---- дальний план: BMW в боксе ---- */
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  /* lvh: картинка не прыгает, когда на телефоне прячется адресная строка */
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
-.text-outline-hot {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-hot);
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: 32% 42%;
+}
+/* На телефоне текст идёт прямо по машине, поэтому кадр чуть темнее */
+@media (orientation: portrait) {
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(13 12 12 / 0.06);
+  }
+}
+/* Правый механик стоит в центре кадра: на широком экране он попадает
+   в просвет между логотипом и карточкой подбора */
+@media (min-width: 64rem) and (orientation: landscape) {
+  .backdrop img {
+    object-position: 53% 50%;
+  }
 }
 
-/* Censor hazard bar */
-.censor-tape {
-  background-image: repeating-linear-gradient(
-    -24deg,
-    #0a0a0b,
-    #0a0a0b 10px,
-    rgba(255, 61, 31, 0.18) 10px,
-    rgba(255, 61, 31, 0.18) 20px
-  );
+/* Камера медленно подъезжает к машине по мере прокрутки. Без JS, старые браузеры видят статичный кадр */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .backdrop img {
+      animation: dolly-in linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes dolly-in {
+  to {
+    transform: scale(1.08);
+  }
 }
 
-.spicy-glow {
-  box-shadow: 0 0 24px -6px rgba(255, 61, 31, 0.45);
+/* ---- вуали: приглушают фон ровно настолько, чтобы читался текст ---- */
+.veil-hero {
+  background: linear-gradient(to bottom, rgb(13 12 12 / 0.12), rgb(13 12 12 / 0.38));
+}
+.veil {
+  background: rgb(13 12 12 / 0.38);
+}
+.veil-strip {
+  background: rgb(13 12 12 / 0.66);
+  border-block: 1px solid rgb(253 246 234 / 0.08);
+}
+/* Мягкая тень отделяет текст от деталей кадра; на карточках и кнопках она не нужна */
+.veil-hero,
+.veil,
+.veil-strip {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+}
+.manga-panel,
+.manga-btn,
+.bg-accent,
+.bg-cream {
+  text-shadow: none;
 }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
+/* ---- buttons & panels ---- */
+.manga-btn {
+  box-shadow: 4px 4px 0 #0a0b0d;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
-.animate-pulse-dot {
-  animation: pulse-dot 1.8s ease-in-out infinite;
+.manga-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #0a0b0d;
+}
+.manga-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #0a0b0d;
 }
 
-/* Film grain overlay */
-.noise::after {
+.manga-panel {
+  box-shadow: 6px 6px 0 rgba(10, 11, 13, 0.85);
+}
+
+.manga-card-hover {
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.manga-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 rgba(10, 11, 13, 0.9);
+}
+
+/* ---- SFX bursts ---- */
+.sfx-burst {
+  font-family: var(--font-display);
+  color: #ff9400;
+  -webkit-text-stroke: 1.5px #0a0b0d;
+  text-shadow:
+    2.5px 2.5px 0 #0a0b0d,
+    -1px -1px 0 rgba(253, 246, 234, 0.25);
+  letter-spacing: 0.02em;
+}
+
+.sfx-burst-cream {
+  font-family: var(--font-display);
+  color: #fdf6ea;
+  -webkit-text-stroke: 1.5px #0a0b0d;
+  text-shadow: 2.5px 2.5px 0 #ff9400;
+}
+
+/* ---- speech bubble ---- */
+.speech-bubble {
+  position: relative;
+}
+.speech-bubble::after {
   content: "";
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  left: 34px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-right: 2px solid #0a0b0d;
+  border-bottom: 2px solid #0a0b0d;
+  transform: rotate(45deg) skew(8deg, 8deg);
 }
 
-/* Blueprint grid */
-.blueprint {
-  background-image:
-    linear-gradient(rgba(242, 237, 228, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 237, 228, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
+/* ---- misc anims ---- */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translateY(-7px) rotate(var(--rot, 0deg));
+  }
+}
+.animate-floaty {
+  animation: floaty 5s ease-in-out infinite;
 }
 
-/* Scroll reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  filter: blur(6px);
-  transition:
-    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+.animate-ticker {
+  animation: ticker-scroll 46s linear infinite;
+}
+.ticker-mask:hover .animate-ticker {
+  animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
     opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
+    transform: scale(1) translateY(0);
   }
-  .animate-marquee,
-  .animate-marquee-slow {
-    animation-play-state: paused;
+}
+.animate-pop-in {
+  animation: pop-in 0.22s ease-out both;
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
   }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+.animate-wiggle {
+  animation: wiggle 0.5s ease-in-out;
+}
+
+.pencil {
+  filter: url(#pencil-rough);
 }

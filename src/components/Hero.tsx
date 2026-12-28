@@ -1,176 +1,268 @@
 import { useState } from "react";
-import { ArrowDown, Eye, EyeOff, Flame, HandCoins, MapPin } from "lucide-react";
-import { ADDRESS, tickerItems, sfwTickerItems } from "../data/content";
-import { cn } from "../utils/cn";
+import { ArrowRight, ArrowUpRight, Check, Copy, Phone, Search, Send, Sparkles, Star } from "lucide-react";
+import Logo from "./Logo";
+import SubscribeModal from "./SubscribeModal";
+import {
+  BRANDS,
+  CONTACTS,
+  PART_SUGGESTIONS,
+  POPULAR_BRANDS,
+  smsLink,
+} from "../data/site";
+import { copyToClipboard } from "../utils/clipboard";
 
-interface HeroProps {
-  spicy: boolean;
-}
+export default function Hero() {
+  const [brandSlug, setBrandSlug] = useState("skoda");
+  const [partQuery, setPartQuery] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState(false);
+  const [subscribeOpen, setSubscribeOpen] = useState(false);
 
-export default function Hero({ spicy }: HeroProps) {
-  const [heroExposed, setHeroExposed] = useState(true);
-  const items = spicy ? tickerItems : sfwTickerItems;
+  const brand = BRANDS.find((b) => b.slug === brandSlug) ?? BRANDS[0];
+  const partText = partQuery.trim() || "нужную деталь (уточню в чате)";
+  const messageText = `Здравствуйте! Нужна деталь: ${partText}. Авто: ${brand.name}. Подскажите цену и наличие, пожалуйста!`;
 
-  const row = (
-    <>
-      {items.map((item, i) => (
-        <span key={i} className="flex shrink-0 items-center gap-5 pr-5">
-          <span className="font-display text-[11px] font-bold uppercase tracking-wider text-carbon">
-            {item}
-          </span>
-          <span className="text-carbon/50">●</span>
-        </span>
-      ))}
-    </>
-  );
+  const handleCopy = async () => {
+    if (!consent) {
+      setConsentError(true);
+      return;
+    }
+    setConsentError(false);
+    const ok = await copyToClipboard(messageText);
+    setCopied(ok);
+    setRequested(true);
+    window.setTimeout(() => setCopied(false), 3200);
+  };
 
   return (
-    <section id="top" className="noise relative overflow-hidden bg-carbon pt-14">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="blueprint absolute inset-0 opacity-70" />
-        <div className="absolute -top-28 right-0 h-80 w-80 rounded-full bg-hot/15 blur-[130px]" />
-      </div>
-
-      <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:pb-10 lg:pt-12">
-        <div className="grid items-center gap-7 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
-          {/* Left: sharp compact copy */}
+    <section id="top" className="relative overflow-hidden veil-hero">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-10 items-center">
+          {/* Левая колонка: логотип и чёткий оффер */}
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em]",
-                  spicy
-                    ? "border-hot/60 bg-hot/15 text-hot"
-                    : "border-line bg-smoke text-fog"
-                )}
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <span className="inline-flex items-center gap-1.5 bg-accent text-deep font-black text-[11px] tracking-wider uppercase px-3 py-1.5 rounded-md border border-deep -rotate-1">
+                Авторазбор 18+ • Новосибирск
+              </span>
+              <a
+                href={CONTACTS.dgisReviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-deep/90 border border-line2 px-3 py-1.5 rounded-md text-xs font-extrabold text-cream hover:border-accent transition"
               >
-                <Flame className="h-3 w-3" />
-                {spicy ? "18+ · без цензуры" : "CarHub54 · официально"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-fog">
-                <MapPin className="h-3 w-3 text-hot" />
-                {ADDRESS}
-              </span>
+                <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                {CONTACTS.rating} в 2ГИС • {CONTACTS.votes}
+              </a>
             </div>
 
-            <h1 className="mt-4 font-display text-[clamp(1.75rem,4.2vw,3.35rem)] font-black uppercase leading-[1.06] tracking-tight text-bone">
-              {spicy ? (
-                <>
-                  Раздеваем <span className="text-outline">авто</span>
-                  <br />
-                  до голого{" "}
-                  <span className="text-hot animate-flicker">кузова.</span>
-                </>
-              ) : (
-                <>
-                  Авторазбор и{" "}
-                  <span className="text-hot">оригинальные</span> б/у запчасти.
-                </>
-              )}
+            <Logo size="xl" />
+
+            <h1 className="font-display text-cream text-[32px] sm:text-[42px] leading-[1.12] mt-5 tracking-tight">
+              Раздеваем догола.
+              <br />
+              <span className="text-accent">Слабо досмотреть?</span>
             </h1>
 
-            <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-fog sm:text-[15px]">
-              {spicy
-                ? "Авторазбор, выкуп авто и горячие запчасти без цензуры. Пломба целая — с момента снятия к ней прикасались только наши тёплые руки."
-                : "Разбор японских и европейских автомобилей, срочный выкуп и проверенные б/у узлы с маркировкой. Фотоотчёт за 4 минуты."}
+            <p className="text-fog text-sm sm:text-base font-medium leading-relaxed mt-4 max-w-lg">
+              Б/у запчасти без стеснения: снимаем с машин двери, моторы, бамперы и коробки.
+              Показываем крупным планом, со всеми царапинами. Понравилась — забирай.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 mt-6">
               <a
-                href="#catalog"
-                className="group inline-flex items-center gap-2 bg-hot px-5 py-3 text-xs font-bold uppercase tracking-widest text-carbon transition-colors hover:bg-bone"
+                href={CONTACTS.siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="manga-btn inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-panel text-cream font-black text-sm sm:text-base border-2 border-line2 hover:border-cream"
               >
-                {spicy ? "Снять цензуру" : "Каталог деталей"}
-                <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-0.5" />
+                Смотреть прайс
+                <ArrowUpRight className="w-4 h-4 text-accent" />
               </a>
-              <a
-                href="#buyout"
-                className="inline-flex items-center gap-2 border border-line bg-smoke/60 px-5 py-3 text-xs font-bold uppercase tracking-widest text-bone transition-colors hover:border-hot hover:text-hot"
+              <button
+                type="button"
+                onClick={() => setSubscribeOpen(true)}
+                className="manga-btn inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-lg bg-accent text-deep font-black border-2 border-deep cursor-pointer"
               >
-                <HandCoins className="h-3.5 w-3.5 text-hot" />
-                {spicy ? "Привезти бывшую" : "Оценить выкуп"}
-              </a>
+                <Send className="w-4 h-4 shrink-0" />
+                <span className="flex flex-col items-start text-left leading-tight">
+                  <span className="text-sm sm:text-base">Подписаться на канал</span>
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-extrabold">
+                    <span className="rounded-[3px] bg-deep px-1.5 py-0.5 text-accent tracking-[0.06em]">PREMIUM</span>
+                    скидка 5% за подписку
+                  </span>
+                </span>
+              </button>
             </div>
 
-            {/* Compact inline stats strip (no tall boxes) */}
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-4 sm:grid-cols-4">
-              {[
-                { val: "4 мин", lbl: spicy ? "фото голой двери" : "фотоотчёт" },
-                { val: "0", lbl: spicy ? "лишних вопросов" : "накруток" },
-                { val: "100%", lbl: spicy ? "тёплые руки" : "контроль" },
-                { val: "1113а", lbl: "Игарская, 64 к3" },
-              ].map((s) => (
-                <div key={s.val} className="leading-tight">
-                  <span className="font-display text-lg font-extrabold text-hot">
-                    {s.val}
-                  </span>
-                  <span className="block text-[10px] uppercase tracking-wider text-fog">
-                    {s.lbl}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <p className="font-hand text-accent text-[22px] sm:text-2xl font-bold mt-5 rotate-[-1deg]">
+              Двое мужиков, одна Skoda и подъёмник. Дальше додумай сам.
+            </p>
           </div>
 
-          {/* Right: tight framed visual with interactive censor toggle */}
-          <div className="relative">
-            <div
-              onClick={() => setHeroExposed((v) => !v)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) =>
-                (e.key === "Enter" || e.key === " ") &&
-                setHeroExposed((v) => !v)
-              }
-              className="group relative cursor-pointer overflow-hidden border border-line bg-smoke transition-colors hover:border-hot/60"
-            >
-              <img
-                src="./images/hero-garage.jpg"
-                alt="Голый кузов автомобиля в боксе CarHub54"
-                className={cn(
-                  "h-[17rem] w-full object-cover transition-all duration-500 sm:h-[20rem]",
-                  !heroExposed
-                    ? "scale-105 blur-md brightness-50"
-                    : "group-hover:scale-105"
-                )}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-carbon/85 via-transparent to-carbon/20" />
+          {/* Правая колонка: быстрый подбор */}
+          <div id="pick" className="scroll-mt-28">
+            <div className="manga-panel bg-panel border-2 border-accent rounded-2xl p-5 sm:p-6 relative">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <span className="inline-flex items-center gap-2 text-accent font-black text-xs tracking-[0.16em] uppercase">
+                  <Search className="w-4 h-4" /> Быстрый подбор
+                </span>
+                <span className="font-hand text-lg font-bold text-fog leading-none">без регистрации и смс</span>
+              </div>
+              <h2 className="font-display text-cream text-xl sm:text-2xl leading-snug mt-2">
+                Что тебя заводит?
+              </h2>
 
-              {!heroExposed && (
-                <div className="censor-tape absolute inset-x-0 top-1/2 -translate-y-1/2 -rotate-3 border-y border-hot/70 py-2 text-center backdrop-blur-xs">
-                  <span className="font-display text-xs font-black uppercase tracking-[0.25em] text-hot">
-                    ЦЕНЗУРА · НАЖМИ, ЧТОБЫ РАЗДЕТЬ
-                  </span>
+              {/* Шаг 1 — марка */}
+              <div className="mt-5">
+                <p className="text-xs font-extrabold text-sand mb-2.5">1. Кто в твоём вкусе?</p>
+                <div className="flex flex-wrap gap-2">
+                  {POPULAR_BRANDS.map((b) => {
+                    const active = b.slug === brandSlug;
+                    return (
+                      <button
+                        key={b.slug}
+                        type="button"
+                        onClick={() => setBrandSlug(b.slug)}
+                        aria-pressed={active}
+                        className={`px-3 py-2 rounded-lg text-xs font-extrabold border-2 transition cursor-pointer ${
+                          active
+                            ? "bg-accent text-deep border-accent"
+                            : "bg-ink text-sand border-line2 hover:border-fog"
+                        }`}
+                      >
+                        {b.name}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+                <label className="mt-2.5 block">
+                  <span className="sr-only">Выберите марку автомобиля из списка</span>
+                  <select
+                    value={brandSlug}
+                    onChange={(e) => setBrandSlug(e.target.value)}
+                    className="w-full bg-ink border-2 border-line2 rounded-lg px-3.5 py-2.5 text-sm font-bold text-cream focus:outline-none focus:border-accent cursor-pointer"
+                  >
+                    {BRANDS.map((b) => (
+                      <option key={b.slug} value={b.slug}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
 
-              <div className="absolute right-3 top-3 flex items-center gap-1.5 border border-hot/60 bg-carbon/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-hot backdrop-blur-sm">
-                {heroExposed ? (
-                  <>
-                    <EyeOff className="h-3 w-3" />
-                    Прикрыть
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3 w-3" />
-                    Раздеть
-                  </>
+              {/* Шаг 2 — деталь */}
+              <div className="mt-4">
+                <p className="text-xs font-extrabold text-sand mb-2.5">2. Что с неё снять?</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PART_SUGGESTIONS.map((p) => {
+                    const active = partQuery === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPartQuery(active ? "" : p)}
+                        className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold border transition cursor-pointer ${
+                          active
+                            ? "bg-cream text-deep border-cream"
+                            : "bg-ink text-fog border-line hover:border-line2 hover:text-cream"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+                <input
+                  type="text"
+                  value={partQuery}
+                  onChange={(e) => setPartQuery(e.target.value)}
+                  placeholder={`Например: фара правая`}
+                  aria-label="Какая деталь нужна"
+                  className="mt-2.5 w-full bg-ink border-2 border-line2 rounded-lg px-3.5 py-2.5 text-sm font-semibold text-cream placeholder:text-ash focus:outline-none focus:border-accent transition"
+                />
+              </div>
+
+              <label className={`mt-4 flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-[11px] leading-snug font-semibold cursor-pointer transition ${consentError ? "border-red-400 bg-red-500/10 text-red-200" : "border-line2 bg-ink text-fog"}`}>
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => {
+                    setConsent(e.target.checked);
+                    if (e.target.checked) setConsentError(false);
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#ff9400]"
+                />
+                <span>
+                  Согласен с{" "}
+                  <a href="#privacy" className="text-accent font-bold underline decoration-dotted" onClick={(e) => e.stopPropagation()}>
+                    обработкой персональных данных
+                  </a>
+                  {consentError && <span className="block text-red-300 font-bold mt-1">Отметь галочку, чтобы отправить запрос</span>}
+                </span>
+              </label>
+
+              {/* Результат: 2 понятных пути */}
+              <div className="mt-5 space-y-2.5">
+                <a
+                  href={brand.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="manga-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-accent text-deep font-black text-base border-2 border-deep text-center"
+                >
+                  Показать всё для {brand.name}
+                  <ArrowRight className="w-5 h-5" />
+                </a>
+                <p className="text-center text-[11px] text-fog font-medium">
+                  Откроется каталог CarHub54.ru: цены и фото без цензуры
+                </p>
+
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className={`manga-btn inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-lg text-xs font-extrabold border-2 cursor-pointer transition ${
+                      copied ? "bg-green-400 text-deep border-green-400" : "bg-ink text-cream border-line2 hover:border-cream"
+                    }`}
+                  >
+                    {copied ? <Check className="w-4 h-4" /> : <Copy className="w-3.5 h-3.5 text-accent" />}
+                    {copied ? "Скопировано!" : "Скопировать запрос"}
+                  </button>
+                  <a
+                    href={`tel:${CONTACTS.phoneRaw}`}
+                    className="manga-btn inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-lg bg-deep text-cream text-xs font-extrabold border-2 border-line2 hover:border-accent"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-accent" />
+                    Позвонить
+                  </a>
+                </div>
+
+                {requested && (
+                  <div className="bg-ink border border-accent/60 rounded-lg px-3 py-2.5 text-[12px] text-sand leading-snug animate-pop-in">
+                    Текст готов. Отправь его нам по{" "}
+                    <a href={smsLink(messageText)} className="text-accent font-bold underline decoration-dotted">
+                      SMS
+                    </a>{" "}
+                    или позвони и зачитай вслух. С выражением.
+                  </div>
                 )}
               </div>
 
-              <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-                <div>
-                  <p className="font-display text-xs font-extrabold uppercase text-bone sm:text-sm">
-                    {spicy ? "Без цензуры · 18+" : "Бокс разбора"}
-                  </p>
-                  <p className="text-[11px] text-fog">
-                    {spicy
-                      ? "Здесь автомобили теряют всё лишнее"
-                      : "Новосибирск, ул. Игарская, 64 к3"}
-                  </p>
-                </div>
-                <span className="shrink-0 bg-hot px-2 py-0.5 font-display text-[10px] font-black text-carbon">
-                  ПЛОМБА ✓
+              <div className="mt-4 pt-3.5 border-t border-dashed border-line2 flex items-center gap-2 text-xs font-bold text-cream">
+                <Sparkles className="w-4 h-4 text-accent shrink-0" />
+                <span>
+                  Подписчикам{" "}
+                  <a
+                    href={CONTACTS.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent underline decoration-dotted hover:text-cream"
+                  >
+                    {CONTACTS.telegramHandle}
+                  </a>{" "}
+                  дешевле. Подглядывать можно бесплатно.
                 </span>
               </div>
             </div>
@@ -178,15 +270,7 @@ export default function Hero({ spicy }: HeroProps) {
         </div>
       </div>
 
-      {/* Slim, flat ticker sealing hero */}
-      <div className="overflow-hidden border-y border-hot/60 bg-hot py-1.5">
-        <div className="flex w-max animate-marquee flex-nowrap">
-          <div className="flex flex-nowrap">{row}</div>
-          <div className="flex flex-nowrap" aria-hidden>
-            {row}
-          </div>
-        </div>
-      </div>
+      <SubscribeModal open={subscribeOpen} onClose={() => setSubscribeOpen(false)} />
     </section>
   );
 }
